@@ -73,15 +73,31 @@ public static class Dictionary
     
     
     /* ━━━ Deleting ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    /* ┅┅┅ One Pair ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅ */
     public DeletingOfOnePairByKey.Result<TKey, TValue> DeleteOnePairByKey(TKey key)
     {
 
       self.Remove(key, out TValue? removedValue);
       
       return new DeletingOfOnePairByKey.Result<TKey, TValue>(
-        hasBeenFoundAndDeleted: removedValue is not null,
+        HasBeenFoundAndDeleted: removedValue is not null,
         removedValue,
-        updatedDictionary: self
+        UpdatedDictionary: self
+      );
+
+    }
+    
+    public DeletingOfOnePairByKey.Result<TKey, TValue> DeleteOnePairFromSwallowCopy(TKey key)
+    {
+
+      Dictionary<TKey, TValue> swallowCopy = new Dictionary<TKey, TValue>(self);  
+      
+      swallowCopy.Remove(key, out TValue? removedValue);
+      
+      return new DeletingOfOnePairByKey.Result<TKey, TValue>(
+        HasBeenFoundAndDeleted: removedValue is not null,
+        removedValue,
+        UpdatedDictionary: swallowCopy
       );
 
     }
@@ -92,15 +108,10 @@ public static class Dictionary
   public static class DeletingOfOnePairByKey
   {
     public record Result<TKey, TValue>(
-      bool hasBeenFoundAndDeleted,
-      TValue? removedValue,
-      Dictionary<TKey, TValue> updatedDictionary
-    ) where TKey : notnull
-    {
-      public readonly bool hasBeenFoundAndDeleted = hasBeenFoundAndDeleted;
-      public readonly TValue? removedValue = removedValue;
-      public readonly Dictionary<TKey, TValue> updatedDictionary = updatedDictionary;
-    } 
+      bool HasBeenFoundAndDeleted,
+      TValue? RemovedValue,
+      Dictionary<TKey, TValue> UpdatedDictionary
+    ) where TKey : notnull; 
   }
   
 }
