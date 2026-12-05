@@ -4,15 +4,15 @@
     <PackageId>YamatoDaiwa.CSharpExtensions</PackageId>
     <Title>Yamato Daiwa CSharp Extensions</Title>
     <Description>General utilities like additional "String" or "DateOnly" methods which are missing in standard classes.</Description>
-    <Version>0.8.0</Version>
+    <Version>11.0.0-alpha.1</Version>
     <RootNamespace>YamatoDaiwa.CSharpExtensions</RootNamespace>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <RepositoryUrl>https://github.com/TokugawaTakeshi/Yamato-Daiwa-CS-Extensions.git</RepositoryUrl>
     <PackageIcon>NuGetProjectIcon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <LangVersion>14</LangVersion>
-    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+    <LangVersion>15</LangVersion>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -59,10 +59,6 @@
       <PackagePath></PackagePath>
     </None>
     <None Include="README.md" Pack="true" PackagePath="\"/>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="PrintFilesTree.ps1" />
   </ItemGroup>
 
 </Project>

@@ -4,32 +4,31 @@
 public static class StringExtensions
 {
 
-  public static bool IsNonEmpty(this string self)
+  extension(string self)
   {
-    return !String.IsNullOrEmpty(self);
-  }
-
-  public static string ToUpperCamelCase(this string self)
-  {
-    return self.Insert(0, char.ToUpperInvariant(self[0]).ToString()).Remove(1, 1);
-  }
-
-  public static string ToLowerCamelCase(this string self)
-  {
-    return self.Insert(0, char.ToLowerInvariant(self[0]).ToString()).Remove(1, 1);
-  }
-  
-  public static string RemoveAllSpecifiedCharacters(this string self, char[] charactersToRemove)
-  {
-
-    string interimResult = self;
-
-    foreach (char characterToRemove in charactersToRemove)
+    
+    public bool IsNonEmpty()
     {
-      interimResult = interimResult.Replace(characterToRemove.ToString(), String.Empty);
+      return !String.IsNullOrEmpty(self);
     }
 
-    return interimResult;
+    public string ToUpperCamelCase()
+    {
+      return self.Insert(0, char.ToUpperInvariant(self[0]).ToString()).Remove(1, 1);
+    }
+
+    public string ToLowerCamelCase()
+    {
+      return self.Insert(0, char.ToLowerInvariant(self[0]).ToString()).Remove(1, 1);
+    }
+
+    public string RemoveAllSpecifiedCharacters(char[] charactersToRemove)
+    {
+      return charactersToRemove.Aggregate(
+        self, 
+        (string current, char characterToRemove) => 
+              current.Replace(characterToRemove.ToString(), String.Empty));
+    }
     
   }
   

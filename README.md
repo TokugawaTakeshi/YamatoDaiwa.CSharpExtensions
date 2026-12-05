@@ -48,12 +48,13 @@ Contains the regular expression of the valid email address according
 ### `Dictionary`
 
 * `Dictionary<TKey, TValue> SetPair(TKey key, TValue value)`
-* `Dictionary<TKey, TValue> SetPairs(Dictionary<TKey, TValue> pairs)
+* `Dictionary<TKey, TValue> SetPairs(Dictionary<TKey, TValue> pairs)`
 * `Dictionary<TKey, TValue> SetPairIfValueIsNotNull(TKey key, TValue? value)`
 * `SetPairIf`
   * `Dictionary<TKey, TValue> SetPairIf<TKey, TValue>(TKey key, TValue value, bool condition) where TKey : notnull`
   * `Dictionary<TKey, TValue> SetPairIf<TKey, TValue>(TKey key, TValue value, Func<TKey, TValue, bool> condition) where TKey : notnull`
-* DeletingOfOnePairByKey.Result<TKey, TValue> DeleteOnePairByKey(TKey key)
+* `DeletingOfOnePairByKey.Result<TKey, TValue> DeleteOnePairByKey(TKey key)`
+* `DeletingOfOnePairByKey.Result<TKey, TValue> DeleteOnePairFromSwallowCopy(TKey key)`
 
 ### `List`
 
@@ -97,6 +98,76 @@ Contains the regular expression of the valid email address according
 * `TArrayElement GetRandomArrayElement<TArrayElement>(TArrayElement[] targetArray)`
 * `DateOnly GetRandomDate(DateOnly earliestDate, DateOnly latestDate)`
 * `DateTime GetRandomDateTime(DateOnly earliestDate, DateOnly latestDate)`
+
+
+## `RegexExtensions`
+### `ReplaceMatchesWithRegularExpressionToDynamicValue` method
+
+Replaces matches in a string using a regular expression and a dynamic replacer delegate. 
+This method is particularly useful when the replacement string depends on the content of capturing groups or the 
+  position of the match.
+
+#### Example 1: Using named capturing groups
+
+This example demonstrates how to convert Markdown-style links into HTML anchor tags using named capturing groups.
+
+```csharp
+const string sample = "Meta description is [very important](https://www.orange-sha.co.jp/blog/web01_description/) for SEO.";
+
+string result = RegexExtensions.ReplaceMatchesWithRegularExpressionToDynamicValue(new RegexExtensions.ReplacingOfMatchesWithRegularExpressionToDynamicValue.CompoundParameter
+{
+  targetString = sample,
+  regularExpressionWithCapturingGroups = new Regex(@"\[(?<anchorText>.+?)\]\((?<URI>.+?)\)"),
+  replacer = matching => $"<a href=\"{ matching.namedCapturingGroups["URI"] }\">{ matching.namedCapturingGroups["anchorText"] }</a>"
+});
+
+// Result: Meta description is <a href="https://www.orange-sha.co.jp/blog/web01_description/">very important</a> for SEO.
+```
+
+#### Example 2: Using numbered capturing groups
+
+This example shows how to use index-based capturing groups to reformat text.
+
+```csharp
+const string sample = "Item 1: 100, Item 2: 200";
+
+string result = RegexExtensions.ReplaceMatchesWithRegularExpressionToDynamicValue(new RegexExtensions.ReplacingOfMatchesWithRegularExpressionToDynamicValue.CompoundParameter
+{
+  targetString = sample,
+  regularExpressionWithCapturingGroups = new Regex(@"Item (\d+): (\d+)"),
+  replacer = matching => $"({matching.numeratedCapturingGroups[1]})={matching.numeratedCapturingGroups[2]}"
+});
+
+// Result: (1)=100, (2)=200
+```
+
+### Associated Records and Delegates
+
+#### `CompoundParameter` record
+Encapsulates the input data for the replacement operation.
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `targetString` | `string` | The string to search for matches. |
+| `regularExpressionWithCapturingGroups` | `Regex` | The regular expression to use. |
+| `replacer` | `Replacer` | The delegate that generates the replacement string. |
+
+#### `Replacer` delegate
+A function that takes a `Matching` object and returns a `string?`. If it returns `null`, the original match is preserved.
+
+```csharp
+public delegate string? Replacer(Matching matching);
+```
+
+#### `Matching` record
+Provides detailed information about a specific match.
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `fullMatching` | `string` | The complete text of the match. |
+| `positionIndex` | `int` | The zero-based starting position of the match. |
+| `namedCapturingGroups` | `Dictionary<string, string?>` | Values of named groups (e.g., `(?<name>...)`). |
+| `numeratedCapturingGroups` | `Dictionary<int, string?>` | Values of numbered groups (e.g., `(...)`). |
 
 
 ## Data mocking
@@ -276,4 +347,80 @@ public struct SimulationOptions
 | Note        | Used for logging only. |
 
 
+## `URI_Builder`
 
+Provides a simple way to construct URIs with query parameters.
+
+### `Build` method
+
+```csharp
+public static string Build(URI_Builder.SourceData sourceData)
+```
+
+Constructs a URI string based on the provided `SourceData`.
+
+#### Example 1: Origin and path with query parameters
+
+```csharp
+string result = URI_Builder.Build(new URI_Builder.SourceData
+{
+  origin = "https://example.com",
+  path = "/search",
+  queryParameters = new Dictionary<string, object>
+  {
+    { "q", "dotnet" },
+    { "lang", "en" }
+  }
+});
+
+// Result: https://example.com/search?q=dotnet&lang=en
+```
+
+#### Example 2: Origin only
+
+```csharp
+string result = URI_Builder.Build(new URI_Builder.SourceData
+{
+  origin = "https://example.com"
+});
+
+// Result: https://example.com
+```
+
+#### Example 3: Numeric and Boolean query parameters
+
+```csharp
+string result = URI_Builder.Build(new URI_Builder.SourceData
+{
+  origin = "https://example.com",
+  queryParameters = new Dictionary<string, object>
+  {
+    { "id", 123 },
+    { "active", true },
+    { "deleted", false }
+  }
+});
+
+// Result: https://example.com?id=123&active=true
+// Note: Currently, only 'true' boolean values are included in the query string.
+```
+
+### Associated record `SourceData`
+
+```csharp
+public record SourceData
+{
+  public string? origin { get; init; }
+  public string? path { get; init; }
+  public Dictionary<string, object>? queryParameters { get; init; }
+}
+```
+
+#### origin
+The base part of the URI (e.g., `https://example.com`).
+
+#### path
+The path part of the URI (e.g., `/api/v1/users`).
+
+#### queryParameters
+A dictionary containing query parameters. Supported value types are `string`, numeric types, `Enum`, and `true` boolean.

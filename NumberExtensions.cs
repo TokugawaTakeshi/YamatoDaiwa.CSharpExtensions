@@ -1,7 +1,7 @@
 ﻿namespace YamatoDaiwa.CSharpExtensions;
 
 
-public class NumberExtensions
+public static class NumberExtensions
 {
 
   public static bool IsValueOfAnyNumericType(object value)
